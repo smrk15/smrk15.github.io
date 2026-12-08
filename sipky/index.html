@@ -103,8 +103,8 @@
                             <option value="FT">First to (FT)</option>
                         </select>
                         <input type="text" id="formFormatNum" value="8" oninput="updateDefaultDuration()" placeholder="Počet legů" class="bg-gray-800 border border-gray-700 p-2 rounded-lg text-xs text-gray-200 text-center">
-                        <input type="text" id="formGameVariant" value="501" placeholder="501 / Cricket..." class="bg-gray-800 border border-gray-700 p-2 rounded-lg text-xs text-gray-200 text-center">
-                        <select id="formOutVariant" class="bg-gray-800 border border-gray-700 p-2 rounded-lg text-xs text-gray-200">
+                        <input type="text" id="formGameVariant" value="501" oninput="updateDefaultDuration()" placeholder="501 / Cricket..." class="bg-gray-800 border border-gray-700 p-2 rounded-lg text-xs text-gray-200 text-center">
+                        <select id="formOutVariant" onchange="updateDefaultDuration()" class="bg-gray-800 border border-gray-700 p-2 rounded-lg text-xs text-gray-200">
                             <option value="DO">DO (Double Out)</option>
                             <option value="DI">DI (Double In)</option>
                             <option value="DI/DO">DI/DO (Double In/Out)</option>
@@ -154,6 +154,11 @@
                         <label class="block text-xs text-gray-400 mb-1">Web / Tabulka / Pravidla (URL odkaz)</label>
                         <input type="text" id="formWebUrl" placeholder="https://..." class="w-full bg-gray-800 border border-gray-700 p-2.5 rounded-lg text-sm text-gray-200">
                     </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Poznámka k lize (např. od kdy lze hrát další zápas)</label>
+                    <input type="text" id="formLeagueNote" placeholder="Např. Max 2 zápasy / 10 dní – další od 15.12." class="w-full bg-gray-800 border border-gray-700 p-2.5 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-orange-500">
                 </div>
 
                 <div id="singleOpponentContainer" class="space-y-4">
@@ -230,6 +235,44 @@
         </div>
     </div>
 
+    <!-- Modální okno pro úpravu vlastností ligy -->
+    <div id="leagueEditModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                <h3 class="text-lg font-bold text-orange-400">🏆 Upravit ligu</h3>
+                <button type="button" onclick="closeLeagueEditModal()" class="text-gray-400 hover:text-white text-lg font-bold">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Název ligy / cupu</label>
+                    <input type="text" id="editLeagueNameInput" class="w-full bg-gray-800 border border-gray-700 p-2.5 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Formát zápasu</label>
+                    <input type="text" id="editLeagueFormatInput" placeholder="např. BO 9 501 DO nebo BO 3 Sets / BO 5 Legs 501 DO" class="w-full bg-gray-800 border border-gray-700 p-2.5 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Discord (URL odkaz)</label>
+                    <input type="text" id="editLeagueDiscordInput" placeholder="https://discord.gg/..." class="w-full bg-gray-800 border border-gray-700 p-2.5 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Web / Tabulka / Pravidla (URL odkaz)</label>
+                    <input type="text" id="editLeagueWebInput" placeholder="https://..." class="w-full bg-gray-800 border border-gray-700 p-2.5 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Poznámka k lize</label>
+                    <input type="text" id="editLeagueNoteInput" placeholder="Např. Další zápas možný nejdříve od 15.12." class="w-full bg-gray-800 border border-gray-700 p-2.5 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-orange-500">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-gray-800">
+                <button type="button" onclick="closeLeagueEditModal()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-sm font-semibold transition">Zrušit</button>
+                <button type="button" onclick="saveLeagueEditModal()" class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white rounded-lg text-sm font-bold transition">Uložit změny</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const translations = {
             cs: {
@@ -282,6 +325,7 @@
         let currentView = "home";
         let formMode = "single";
         let activeDeleteServerName = "";
+        let activeEditLeague = { server: "", comp: "" };
 
         function ensurePersistenceLists() {
             let changed = false;
@@ -290,10 +334,11 @@
                 if (typeof item === "string") {
                     const parts = item.split("::");
                     if (parts.length >= 2 && parts[0] && parts[1]) {
-                        normalizedLeagues.push({ server: parts[0], comp: parts[1], format: "", discordUrl: "", webUrl: "" });
+                        normalizedLeagues.push({ server: parts[0], comp: parts[1], format: "", discordUrl: "", webUrl: "", note: "" });
                         changed = true;
                     }
                 } else if (item && typeof item === "object" && item.server && item.comp) {
+                    if (typeof item.note !== "string") { item.note = ""; changed = true; }
                     normalizedLeagues.push(item);
                 } else {
                     changed = true;
@@ -316,13 +361,15 @@
                             comp: m.comp,
                             format: m.format || "",
                             discordUrl: m.discordUrl || "",
-                            webUrl: m.webUrl || ""
+                            webUrl: m.webUrl || "",
+                            note: m.leagueNote || ""
                         });
                         changed = true;
                     } else {
                         if (!existing.discordUrl && m.discordUrl) { existing.discordUrl = m.discordUrl; changed = true; }
                         if (!existing.webUrl && m.webUrl) { existing.webUrl = m.webUrl; changed = true; }
                         if (!existing.format && m.format) { existing.format = m.format; changed = true; }
+                        if (!existing.note && m.leagueNote) { existing.note = m.leagueNote; changed = true; }
                     }
                 }
             });
@@ -463,32 +510,43 @@
             }
         }
 
-        function getLegsFromFormat(formatStr) {
-            if (!formatStr) return 7;
+        function getMaxLegsFromFormat(formatStr) {
+            if (!formatStr) return 8;
             const fmtLower = formatStr.toLowerCase();
+
             const setsMatch = fmtLower.match(/(bo|ft|best of|first to)\s*(\d+)\s*sets?\s*\/\s*(bo|ft|best of|first to)\s*(\d+)\s*legs?/);
             if (setsMatch) {
                 const sMode = setsMatch[1];
-                const sCount = parseInt(setsMatch[2]);
+                const sCount = parseInt(setsMatch[2], 10);
                 const lMode = setsMatch[3];
-                const lCount = parseInt(setsMatch[4]);
+                const lCount = parseInt(setsMatch[4], 10);
                 const maxSets = (sMode === "ft" || sMode === "first to") ? (2 * sCount) - 1 : sCount;
                 const maxLegsPerSet = (lMode === "ft" || lMode === "first to") ? (2 * lCount) - 1 : lCount;
-                return Math.round(maxSets * maxLegsPerSet * 0.75);
+                return maxSets * maxLegsPerSet;
             }
+
             const matchNum = fmtLower.match(/\d+/);
-            if (!matchNum) return 7;
-            const num = parseInt(matchNum[0]);
-            if (fmtLower.includes("first to") || fmtLower.includes("race to") || fmtLower.startsWith("ft ")) return (2 * num) - 1;
+            if (!matchNum) return 8;
+            const num = parseInt(matchNum[0], 10);
+            if (fmtLower.includes("first to") || fmtLower.includes("race to") || fmtLower.startsWith("ft ")) {
+                return (2 * num) - 1;
+            }
             return num;
         }
 
         function calculateDurationMinutes(formatStr) {
-            const legs = getLegsFromFormat(formatStr);
-            if (legs <= 8) return 30;
-            if (legs <= 11) return 45;
-            if (legs <= 16) return 60;
-            return 75;
+            const maxLegs = getMaxLegsFromFormat(formatStr);
+            const hasDoubleIn = /\bdi(\/do)?\b/i.test(formatStr || "");
+
+            if (hasDoubleIn) {
+                if (maxLegs <= 8) return 30;
+                if (maxLegs <= 11) return 45;
+                return 60;
+            }
+
+            if (maxLegs <= 10) return 30;
+            if (maxLegs <= 13) return 45;
+            return 60;
         }
 
         function updateDefaultDuration() {
@@ -508,11 +566,19 @@
             if (match.server && match.comp) {
                 const existing = emptyLeagues.find(l => l && l.server === match.server && l.comp === match.comp);
                 if (!existing) {
-                    emptyLeagues.push({ server: match.server, comp: match.comp, format: match.format || "", discordUrl: match.discordUrl || "", webUrl: match.webUrl || "" });
+                    emptyLeagues.push({
+                        server: match.server,
+                        comp: match.comp,
+                        format: match.format || "",
+                        discordUrl: match.discordUrl || "",
+                        webUrl: match.webUrl || "",
+                        note: match.leagueNote || ""
+                    });
                 } else {
                     if (match.discordUrl) existing.discordUrl = match.discordUrl;
                     if (match.webUrl) existing.webUrl = match.webUrl;
                     if (match.format) existing.format = match.format;
+                    if (match.leagueNote) existing.note = match.leagueNote;
                 }
             }
         }
@@ -548,6 +614,72 @@
             }
         }
 
+        function openLeagueEditModal(serverName, compName) {
+            activeEditLeague = { server: serverName, comp: compName };
+            const leagueMeta = emptyLeagues.find(l => l && l.server === serverName && l.comp === compName) || {};
+            const sampleMatch = matches.find(m => m && m.server === serverName && m.comp === compName) || {};
+
+            document.getElementById("editLeagueNameInput").value = compName;
+            document.getElementById("editLeagueFormatInput").value = leagueMeta.format || sampleMatch.format || "";
+            document.getElementById("editLeagueDiscordInput").value = leagueMeta.discordUrl || sampleMatch.discordUrl || "";
+            document.getElementById("editLeagueWebInput").value = leagueMeta.webUrl || sampleMatch.webUrl || "";
+            document.getElementById("editLeagueNoteInput").value = leagueMeta.note || sampleMatch.leagueNote || "";
+
+            document.getElementById("leagueEditModal").classList.remove("hidden");
+        }
+
+        function closeLeagueEditModal() {
+            document.getElementById("leagueEditModal").classList.add("hidden");
+        }
+
+        function saveLeagueEditModal() {
+            const newName = document.getElementById("editLeagueNameInput").value.trim();
+            if (!newName) return alert("Zadej název ligy.");
+
+            const newFormat = document.getElementById("editLeagueFormatInput").value.trim();
+            const newDiscord = document.getElementById("editLeagueDiscordInput").value.trim();
+            const newWeb = document.getElementById("editLeagueWebInput").value.trim();
+            const newNote = document.getElementById("editLeagueNoteInput").value.trim();
+
+            const oldServer = activeEditLeague.server;
+            const oldComp = activeEditLeague.comp;
+
+            pushToHistory();
+
+            const newDuration = newFormat ? calculateDurationMinutes(newFormat) : null;
+
+            matches.forEach(m => {
+                if (m && m.server === oldServer && m.comp === oldComp) {
+                    m.comp = newName;
+                    if (newFormat) {
+                        m.format = newFormat;
+                        if (newDuration) m.duration = newDuration;
+                    }
+                    m.discordUrl = newDiscord;
+                    m.webUrl = newWeb;
+                    m.leagueNote = newNote;
+                }
+            });
+
+            emptyLeagues = emptyLeagues.filter(l => !(l && l.server === oldServer && l.comp === oldComp));
+            emptyLeagues.push({
+                server: oldServer,
+                comp: newName,
+                format: newFormat,
+                discordUrl: newDiscord,
+                webUrl: newWeb,
+                note: newNote
+            });
+
+            if (oldComp !== newName && closedStates[`${oldServer}__${oldComp}`] !== undefined) {
+                closedStates[`${oldServer}__${newName}`] = closedStates[`${oldServer}__${oldComp}`];
+                delete closedStates[`${oldServer}__${oldComp}`];
+            }
+
+            closeLeagueEditModal();
+            save();
+        }
+
         function toggleEditMatch(id) {
             if (editingMatchIds.has(id)) editingMatchIds.delete(id); else editingMatchIds.add(id);
             render();
@@ -570,10 +702,13 @@
             pushToHistory();
             const match = matches.find(m => m.id === id);
             if (match) {
+                const oppEl = document.getElementById(`edit-opponent-${id}`);
                 const dateEl = document.getElementById(`edit-date-${id}`);
                 const timeEl = document.getElementById(`edit-time-${id}`);
                 const weekEl = document.getElementById(`edit-week-${id}`);
                 const notesEl = document.getElementById(`edit-notes-${id}`);
+
+                if (oppEl && oppEl.value.trim()) match.opponent = oppEl.value.trim();
                 if (dateEl) match.date = dateEl.value;
                 if (timeEl) match.time = timeEl.value;
                 if (weekEl) match.week = weekEl.value.trim();
@@ -631,9 +766,16 @@
                 const lines = block.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
                 if (lines.length === 0) return;
                 const headerParts = lines[0].split("->").map(p => p.trim());
-                let server = "", compFull = "", format = "BO 8 501 DO", weekInfo = "", webUrl = "", discordUrl = "";
-                headerParts.forEach(part => { if (part.startsWith("http")) { if (part.includes("discord")) discordUrl = part; else webUrl = part; } });
-                const nonUrlParts = headerParts.filter(p => !p.startsWith("http"));
+                let server = "", compFull = "", format = "BO 8 501 DO", weekInfo = "", webUrl = "", discordUrl = "", leagueNote = "";
+                headerParts.forEach(part => {
+                    if (part.startsWith("http")) {
+                        if (part.includes("discord")) discordUrl = part;
+                        else webUrl = part;
+                    } else if (part.startsWith("NOTE:")) {
+                        leagueNote = part.replace("NOTE:", "").trim();
+                    }
+                });
+                const nonUrlParts = headerParts.filter(p => !p.startsWith("http") && !p.startsWith("NOTE:"));
                 if (nonUrlParts.length >= 3) { server = nonUrlParts[0]; compFull = nonUrlParts[1]; format = nonUrlParts[2] || format; if (nonUrlParts[3]) weekInfo = nonUrlParts[3]; }
                 else {
                     compFull = nonUrlParts[0] || "Liga"; format = nonUrlParts[1] || format; if (nonUrlParts[2]) weekInfo = nonUrlParts[2];
@@ -645,7 +787,7 @@
                     else if (combined.includes("dbf")) server = "DBF";
                     else server = "Ostatní";
                 }
-                importedLeagues.push({ server, comp: compFull, format, discordUrl, webUrl });
+                importedLeagues.push({ server, comp: compFull, format, discordUrl, webUrl, note: leagueNote });
                 const duration = calculateDurationMinutes(format);
                 lines.slice(1).forEach((mLine, mIdx) => {
                     if (!mLine.startsWith("-")) return;
@@ -664,7 +806,7 @@
                             }
                         }
                     });
-                    newMatches.push({ id: Date.now() + (bIdx * 100) + mIdx, server, comp: compFull, opponent, format, duration, type: week ? "fixed" : "flexi", week, date, time, confirmed, mustPlay, status: date ? "scheduled" : "unscheduled", notes, maxWeekly: "", finalDeadline: "", discordUrl, webUrl });
+                    newMatches.push({ id: Date.now() + (bIdx * 100) + mIdx, server, comp: compFull, opponent, format, duration, type: week ? "fixed" : "flexi", week, date, time, confirmed, mustPlay, status: date ? "scheduled" : "unscheduled", notes, maxWeekly: "", finalDeadline: "", discordUrl, webUrl, leagueNote });
                 });
             });
             if (newMatches.length > 0 || importedLeagues.length > 0) {
@@ -676,7 +818,6 @@
                     else emptyLeagues.push(il);
                 });
                 save();
-                alert("TXT načten!");
             } else {
                 alert("V souboru nebyly nalezeny žádné platné záznamy.");
             }
@@ -701,8 +842,10 @@
                 if (first.week) header += ` -> ${first.week}`;
                 const webUrl = first.webUrl || leagueMeta.webUrl;
                 const discordUrl = first.discordUrl || leagueMeta.discordUrl;
+                const leagueNote = leagueMeta.note || first.leagueNote;
                 if (webUrl) header += ` -> ${webUrl}`;
                 if (discordUrl) header += ` -> ${discordUrl}`;
+                if (leagueNote) header += ` -> NOTE: ${leagueNote}`;
                 txtContent += `${header}\n`;
                 compMatches.forEach(m => {
                     let line = `- ${m.opponent}`;
@@ -726,6 +869,7 @@
                 if (meta) {
                     if (meta.discordUrl) document.getElementById("formDiscordUrl").value = meta.discordUrl;
                     if (meta.webUrl) document.getElementById("formWebUrl").value = meta.webUrl;
+                    if (meta.note) document.getElementById("formLeagueNote").value = meta.note;
                 }
                 window.scrollTo({ top: 0, behavior: "smooth" });
             } else {
@@ -786,14 +930,7 @@
         }
 
         function editCompName(serverName, oldCompName) {
-            const newName = prompt("Nový název ligy:", oldCompName);
-            if (newName && newName.trim() !== oldCompName) {
-                const trimmed = newName.trim();
-                pushToHistory();
-                matches.forEach(m => { if (m.server === serverName && m.comp === oldCompName) m.comp = trimmed; });
-                emptyLeagues.forEach(l => { if (l && l.server === serverName && l.comp === oldCompName) l.comp = trimmed; });
-                save(); render();
-            }
+            openLeagueEditModal(serverName, oldCompName);
         }
 
         function getAllServersOrdered() {
@@ -909,6 +1046,20 @@
             return grouped;
         }
 
+        function inferYearForMonthDay(month, day, now = new Date()) {
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth() + 1;
+            // Pokud jsme v prosinci/listopadu a datum je v lednu–červenci, jde o následující rok
+            if (currentMonth >= 11 && month <= 7) {
+                return currentYear + 1;
+            }
+            // Pokud jsme v lednu–únoru a datum je v listopadu–prosinci, jde o předchozí rok
+            if (currentMonth <= 2 && month >= 11) {
+                return currentYear - 1;
+            }
+            return currentYear;
+        }
+
         function isCurrentCalendarWeek(dateStr) {
             if (!dateStr) return false;
             const d = new Date(dateStr); const now = new Date();
@@ -917,11 +1068,14 @@
 
         function isWeekInPastOrCurrent(wStr) {
             if (!wStr) return false;
-            const match = wStr.match(/(\d{1,2})\.(\d{1,2})\./); if (!match) return false;
-            const day = parseInt(match[1]); const month = parseInt(match[2]);
-            const now = new Date(); let year = now.getFullYear();
-            if (now.getMonth() >= 6 && month <= 2) year += 1;
-            return now > new Date(year, month - 1, day);
+            const match = wStr.match(/(\d{1,2})\.(\d{1,2})\./);
+            if (!match) return false;
+            const day = parseInt(match[1], 10);
+            const month = parseInt(match[2], 10);
+            const now = new Date();
+            const inferredYear = inferYearForMonthDay(month, day, now);
+            const targetDate = new Date(inferredYear, month - 1, day, 23, 59, 59);
+            return now > targetDate;
         }
 
         function renderSidebar(grouped) {
@@ -974,7 +1128,7 @@
                                 </div>
                                 <div class="flex-1 space-y-2">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="text-lg font-bold text-orange-400">${m.opponent}</span>
+                                        <input type="text" id="edit-opponent-${m.id}" value="${m.opponent || ""}" placeholder="Jméno soupeře..." class="bg-gray-950 text-orange-400 text-sm font-bold px-2.5 py-1 rounded border border-gray-700 focus:outline-none focus:border-orange-500 w-44">
                                         <span class="text-xs font-medium text-gray-400 bg-gray-800 px-2 py-0.5 rounded border border-gray-700">${m.format}</span>
                                         <input type="text" id="edit-week-${m.id}" value="${m.week || ""}" placeholder="${translations[currentLang].placeholderWeek}" class="bg-blue-950/60 text-blue-400 text-xs px-2 py-1 rounded border border-blue-900/50 font-semibold focus:outline-none focus:border-orange-500 w-28 text-center">
                                     </div>
@@ -1044,6 +1198,8 @@
                         const leagueMeta = emptyLeagues.find(l => l && l.server === serverName && l.comp === compName) || {};
                         const webUrl = (compMatches.find(m => m.webUrl)?.webUrl) || leagueMeta.webUrl || "";
                         const discordUrl = (compMatches.find(m => m.discordUrl)?.discordUrl) || leagueMeta.discordUrl || "";
+                        const leagueNote = leagueMeta.note || (compMatches.find(m => m.leagueNote)?.leagueNote) || "";
+                        const leagueFormat = leagueMeta.format || (compMatches.find(m => m.format)?.format) || "";
 
                         let linksHtml = "";
                         if (webUrl) linksHtml += `<a href="${webUrl}" target="_blank" rel="noopener noreferrer" class="text-xs bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 px-2 py-0.5 rounded border border-blue-500/30 transition" title="Web / Tabulka / Pravidla">🌐</a>`;
@@ -1055,16 +1211,21 @@
                                 <h3 class="font-semibold text-gray-200 flex items-center gap-2 flex-wrap">
                                     <span class="text-xs text-orange-400">${isClosed ? "▶" : "▼"}</span>
                                     <span>🏆 ${compName}</span>
+                                    ${leagueFormat ? `<span class="text-[11px] text-gray-400 bg-gray-900 px-2 py-0.5 rounded border border-gray-800">${leagueFormat}</span>` : ""}
                                     <span class="text-xs bg-gray-900 px-2 py-0.5 rounded text-gray-400">${compMatches.length}</span>
                                     <span class="flex items-center gap-1" onclick="event.stopPropagation()">${linksHtml}</span>
                                 </h3>
                                 <div class="flex items-center gap-2" onclick="event.stopPropagation()">
-                                    <button type="button" onclick="editCompName('${serverName}', '${compName}')" class="text-xs text-gray-400 hover:text-orange-400" title="Přejmenovat ligu">✏️</button>
+                                    <button type="button" onclick="editCompName('${serverName}', '${compName}')" class="text-xs text-gray-400 hover:text-orange-400" title="Upravit ligu">✏️</button>
                                     <button type="button" onclick="deleteSpecificLeague('${serverName}', '${compName}')" class="text-xs text-red-400/70 hover:text-red-400" title="Smazat tuto ligu">🗑️</button>
                                     <button type="button" onclick="toggleForm('${serverName}', '${compName}')" class="text-xs bg-orange-600/20 hover:bg-orange-600/30 text-orange-400 px-2.5 py-1 rounded border border-orange-500/30">${translations[currentLang].btnAddMatchToLeague}</button>
                                 </div>
                             </div>
                         `;
+
+                        if (leagueNote) {
+                            lEl.innerHTML += `<div class="text-xs text-amber-300/90 bg-amber-950/30 border border-amber-800/40 rounded px-2.5 py-1.5 flex items-center gap-1.5"><span>📌</span><span>${leagueNote}</span></div>`;
+                        }
 
                         if (compMatches.length > 0) {
                             let dotsHtml = `<div class="flex flex-wrap gap-1 px-1 py-1">`;
@@ -1134,17 +1295,19 @@
             const finalDeadline = document.getElementById("formFinalDeadline").value;
             const discordUrl = document.getElementById("formDiscordUrl").value.trim();
             const webUrl = document.getElementById("formWebUrl").value.trim();
+            const leagueNote = document.getElementById("formLeagueNote").value.trim();
 
             pushToHistory();
 
             if (!emptyServers.includes(server)) emptyServers.push(server);
             const existingLeague = emptyLeagues.find(l => l && l.server === server && l.comp === comp);
             if (!existingLeague) {
-                emptyLeagues.push({ server, comp, format, discordUrl, webUrl });
+                emptyLeagues.push({ server, comp, format, discordUrl, webUrl, note: leagueNote });
             } else {
                 if (format) existingLeague.format = format;
                 if (discordUrl) existingLeague.discordUrl = discordUrl;
                 if (webUrl) existingLeague.webUrl = webUrl;
+                if (leagueNote) existingLeague.note = leagueNote;
             }
 
             if (formMode === "single") {
@@ -1154,9 +1317,9 @@
                 const incRematch = document.getElementById("formSingleRematch").checked;
 
                 if (opponent) {
-                    matches.push({ id: Date.now(), server, comp, opponent, format, duration, type: mType, week, date: "", time: "", confirmed: false, mustPlay: false, status: "unscheduled", notes: "", maxWeekly, finalDeadline, discordUrl, webUrl });
+                    matches.push({ id: Date.now(), server, comp, opponent, format, duration, type: mType, week, date: "", time: "", confirmed: false, mustPlay: false, status: "unscheduled", notes: "", maxWeekly, finalDeadline, discordUrl, webUrl, leagueNote });
                     if (incRematch) {
-                        matches.push({ id: Date.now() + 1, server, comp, opponent, format, duration, type: mType, week: week ? `${week} (Odveta)` : "Odveta", date: "", time: "", confirmed: false, mustPlay: false, status: "unscheduled", notes: "Odveta", maxWeekly, finalDeadline, discordUrl, webUrl });
+                        matches.push({ id: Date.now() + 1, server, comp, opponent, format, duration, type: mType, week: week ? `${week} (Odveta)` : "Odveta", date: "", time: "", confirmed: false, mustPlay: false, status: "unscheduled", notes: "Odveta", maxWeekly, finalDeadline, discordUrl, webUrl, leagueNote });
                     }
                 }
             } else {
@@ -1172,12 +1335,12 @@
 
                 names.forEach((name, idx) => {
                     let w = bulkWeek ? `${bulkWeek} ${idx + 1}` : (bDate ? `(${new Date(bDate.getTime() + idx * 7 * 86400000).getDate()}.${new Date(bDate.getTime() + idx * 7 * 86400000).getMonth() + 1}.)` : "");
-                    matches.push({ id: Date.now() + idx, server, comp, opponent: name, format, duration, type: bulkMatchType, week: w, date: "", time: "", confirmed: false, mustPlay: false, status: "unscheduled", notes: "", maxWeekly, finalDeadline, discordUrl, webUrl });
+                    matches.push({ id: Date.now() + idx, server, comp, opponent: name, format, duration, type: bulkMatchType, week: w, date: "", time: "", confirmed: false, mustPlay: false, status: "unscheduled", notes: "", maxWeekly, finalDeadline, discordUrl, webUrl, leagueNote });
                 });
                 if (incRematches && names.length > 0) {
                     names.forEach((name, idx) => {
                         let w = bulkWeek ? `Odveta ${idx + 1}` : (bDate ? `(${new Date(bDate.getTime() + (names.length + idx) * 7 * 86400000).getDate()}.${new Date(bDate.getTime() + (names.length + idx) * 7 * 86400000).getMonth() + 1}.)` : "Odveta");
-                        matches.push({ id: Date.now() + names.length + idx, server, comp, opponent: name, format, duration, type: bulkMatchType, week: w, date: "", time: "", confirmed: false, mustPlay: false, status: "unscheduled", notes: "Odveta", maxWeekly, finalDeadline, discordUrl, webUrl });
+                        matches.push({ id: Date.now() + names.length + idx, server, comp, opponent: name, format, duration, type: bulkMatchType, week: w, date: "", time: "", confirmed: false, mustPlay: false, status: "unscheduled", notes: "Odveta", maxWeekly, finalDeadline, discordUrl, webUrl, leagueNote });
                     });
                 }
             }
