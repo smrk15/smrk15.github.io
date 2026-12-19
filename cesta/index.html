@@ -90,11 +90,13 @@
             color: var(--accent);
             border-color: var(--accent);
         }
-.nav-links .nav-btn svg {
-    width: 20px;
-    height: 20px;
-    display: block;
-}
+
+        .nav-links .nav-btn svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+
         .nav-btn:disabled {
             opacity: 0.3;
             cursor: not-allowed;
@@ -428,13 +430,40 @@
             padding: 2px 6px;
             border-radius: 4px;
             font-size: 0.9rem;
-            margin-left: 8px;
             transition: transform 0.1s;
         }
 
         .type-toggle-btn:hover {
             transform: scale(1.1);
             border-color: var(--accent);
+        }
+
+        .add-one-btn {
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid #34d399;
+            color: #34d399;
+            cursor: pointer;
+            padding: 3px 7px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-one-btn:hover {
+            background: #34d399;
+            color: #0f172a;
+        }
+
+        .add-one-btn.in-current {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--text-muted);
+            opacity: 0.5;
+            cursor: default;
         }
 
         .icon-img {
@@ -552,7 +581,7 @@
                 gap: 8px !important;
                 cursor: default !important;
             }
-            .action-btn, .type-toggle-btn, .badge-interactive {
+            .action-btn, .type-toggle-btn, .badge-interactive, .add-one-btn {
                 display: none !important;
             }
             .item-badges {
@@ -572,36 +601,36 @@
                 <button class="tab-btn" onclick="switchTab('muster')" title="Muster (Šablony)">🗂️</button>
             </div>
         </div>
-       <div class="nav-links">
-    <button class="nav-btn" id="undoBtn" onclick="undoAction()" title="Zpět (Undo)" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="#a86432" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 14L4 9l5-5" />
-            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-        </svg>
-    </button>
-    <button class="nav-btn" onclick="window.print()" title="Tisk">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 6 2 18 2 18 9" />
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-            <rect x="6" y="14" width="12" height="8" />
-        </svg>
-    </button>
-    <button class="nav-btn" onclick="document.getElementById('importFile').click()" title="Import (Upload)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 15V3" />
-            <path d="M7 8l5-5 5 5" />
-            <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
-        </svg>
-    </button>
-    <button class="nav-btn" onclick="exportData()" title="Export (Download)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v12" />
-            <path d="M7 10l5 5 5-5" />
-            <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
-        </svg>
-    </button>
-    <input type="file" id="importFile" style="display: none" accept=".json" onchange="importData(event)">
-</div>
+        <div class="nav-links">
+            <button class="nav-btn" id="undoBtn" onclick="undoAction()" title="Zpět (Undo)" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#a86432" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 14L4 9l5-5" />
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                </svg>
+            </button>
+            <button class="nav-btn" onclick="window.print()" title="Tisk">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                </svg>
+            </button>
+            <button class="nav-btn" onclick="document.getElementById('importFile').click()" title="Import (Upload)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 15V3" />
+                    <path d="M7 8l5-5 5 5" />
+                    <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+                </svg>
+            </button>
+            <button class="nav-btn" onclick="exportData()" title="Export (Download)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v12" />
+                    <path d="M7 10l5 5 5-5" />
+                    <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+                </svg>
+            </button>
+            <input type="file" id="importFile" style="display: none" accept=".json" onchange="importData(event)">
+        </div>
     </header>
 
     <div id="view-current" class="view-section active">
@@ -1064,6 +1093,7 @@
             li.className = 'item-row';
             const typeIcon = item.type === 'house' ? '🏠' : '🚗';
             const safeText = item.text.replace(/'/g, "\\'");
+            const alreadyInCurrent = currentList.some(i => i.text.toLowerCase() === item.text.toLowerCase());
 
             const badgesHtml = categoryKeys.map(catKey => {
                 const catObj = categories[catKey];
@@ -1075,18 +1105,53 @@
                 ? `deleteGlobalMusterItem('${safeText}')`
                 : `deleteMusterByName('${safeText}')`;
 
+            const addBtnHtml = alreadyInCurrent
+                ? `<button class="add-one-btn in-current" disabled title="Už je v aktuálním seznamu">✓</button>`
+                : `<button class="add-one-btn" onclick="addOneToCurrent('${safeText}', '${item.type}')" title="Přidat do aktuálního seznamu">＋</button>`;
+
             li.innerHTML = `
-                <div class="item-content" onclick="addOneToCurrent('${safeText}', '${item.type}')" title="Přidat do aktuálního">
+                <div class="item-content" onclick="addOneToCurrent('${safeText}', '${item.type}')" title="Přidat do aktuálního seznamu">
+                    ${addBtnHtml}
                     <span class="item-text">${item.text}</span>
                 </div>
-                <div class="item-actions" style="margin-left: auto; display: flex; gap: 8px; align-items: center;">
+                <div class="item-actions" style="margin-left: auto; display: flex; gap: 6px; align-items: center;">
                     <span class="item-badges" style="margin-left: 0;">${badgesHtml}</span>
                     <button class="type-toggle-btn" onclick="toggleGlobalItemType('${safeText}')" title="Přepnout typ (Auto/Dům)">${typeIcon}</button>
+                    <button class="action-btn" onclick="renameMusterItem('${safeText}')" title="Přejmenovat">✏️</button>
                     <button class="action-btn" onclick="${delFn}" title="Smazat">❌</button>
                 </div>
             `;
             ul.appendChild(li);
         });
+    }
+
+    function renameMusterItem(oldText) {
+        const nextText = prompt("Nový název položky:", oldText);
+        if (nextText === null) return;
+        const trimmed = nextText.trim();
+        if (!trimmed || trimmed.toLowerCase() === oldText.toLowerCase()) return;
+
+        saveData();
+
+        if (Array.isArray(window.globalMusterMasterList)) {
+            const masterItem = window.globalMusterMasterList.find(i => i.text.toLowerCase() === oldText.toLowerCase());
+            if (masterItem) masterItem.text = trimmed;
+        }
+
+        for (const key of Object.keys(musters)) {
+            if (!Array.isArray(musters[key])) continue;
+            musters[key].forEach(i => {
+                if (i.text.toLowerCase() === oldText.toLowerCase()) i.text = trimmed;
+            });
+        }
+
+        currentList.forEach(i => {
+            if (i.text.toLowerCase() === oldText.toLowerCase()) i.text = trimmed;
+        });
+
+        saveDataSilent();
+        renderMuster();
+        renderCurrent();
     }
 
     function toggleGlobalItemType(text) {
