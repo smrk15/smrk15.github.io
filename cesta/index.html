@@ -467,7 +467,6 @@
             color: var(--accent);
         }
 
-        /* STRICTNĚ CÍLENÉ STYLY PRO TISK - POUZE AKTUÁLNÍ SEZNAM */
         @media print {
             @page {
                 size: A4;
@@ -482,7 +481,6 @@
             header, .control-bar, .collapsible-form {
                 display: none !important;
             }
-            /* Úplné skrytí muster sekce při tisku */
             #view-muster {
                 display: none !important;
             }
@@ -579,13 +577,12 @@
         </div>
     </header>
 
-    <!-- AKTUÁLNÍ SEZNAM -->
     <div id="view-current" class="view-section active">
         <div class="control-bar">
             <span>Načíst muster:</span>
             <div id="submusterButtons" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
             <button class="icon-action-btn" onclick="toggleForm('currentForm')" title="Přidat položku" style="margin-left: auto;">➕</button>
-            <button class="icon-action-btn danger" onclick="clearCurrentList()" title="Vyčistit seznam">🧹</button>
+            <button class="icon-action-btn danger" onclick="clearCurrentList()" title="Vyčistit aktuální seznam">🧹</button>
         </div>
 
         <div id="currentForm" class="collapsible-form">
@@ -617,7 +614,6 @@
         <div class="columns-container" id="currentContainer"></div>
     </div>
 
-    <!-- MUSTER -->
     <div id="view-muster" class="view-section">
         <div class="control-bar" style="justify-content: space-between;">
             <div class="tabs" id="musterTabs" style="margin-bottom: 0; border: none;"></div>
@@ -674,168 +670,12 @@
         'chata': { label: '🍺' }
     };
 
-    let currentList = JSON.parse(localStorage.getItem('smrk_travel_current')) || [
-        { id: 1, text: 'Pasy', type: 'auto', status: 'normal', important: false },
-        { id: 2, text: 'Pivo', type: 'auto', status: 'normal', important: false }
-    ];
+    let currentList = JSON.parse(localStorage.getItem('smrk_travel_current')) || [];
 
-    let musters = JSON.parse(localStorage.getItem('smrk_travel_musters')) || {
-        "cz": [
-            {"text": "€", "type": "auto"},
-            {"text": "Baterky", "type": "auto"},
-            {"text": "CZK", "type": "auto"},
-            {"text": "Čítačky", "type": "auto"},
-            {"text": "Kamery rybičky", "type": "auto"},
-            {"text": "Lednička převozní", "type": "auto"},
-            {"text": "Léky", "type": "auto"},
-            {"text": "Macbook", "type": "auto"},
-            {"text": "Nabíječka hodinky", "type": "auto"},
-            {"text": "Nehty", "type": "auto"},
-            {"text": "Pasy", "type": "auto"},
-            {"text": "Pití cesta", "type": "auto"},
-            {"text": "Power auto", "type": "auto"},
-            {"text": "Powerbanka", "type": "auto"},
-            {"text": "Red bull", "type": "auto"},
-            {"text": "Sledovací karty", "type": "auto"},
-            {"text": "Šipky", "type": "auto"},
-            {"text": "Telefony", "type": "auto"},
-            {"text": "Teploměr", "type": "auto"},
-            {"text": "Stolek pc", "type": "auto"},
-            {"text": "Helmy", "type": "auto"},
-            {"text": "Tužka", "type": "auto"},
-            {"text": "Joystick", "type": "auto"},
-            {"text": "Jídlo lednička", "type": "auto"},
-            {"text": "Batohy", "type": "auto"},
-            {"text": "Ntb", "type": "auto"},
-            {"text": "Chladící pc", "type": "auto"},
-            {"text": "Air/smart tag", "type": "auto"},
-            {"text": "Kufry", "type": "auto"},
-            {"text": "Kosmetika", "type": "auto"},
-            {"text": "Nabíjerná + kabely", "type": "auto"},
-            {"text": "Ntb taška", "type": "auto"},
-            {"text": "Sluchátka", "type": "auto"},
-            {"text": "Tablety", "type": "auto"},
-            {"text": "Odšťavňovač", "type": "auto"},
-            {"text": "Kotel", "type": "house"},
-            {"text": "Topení", "type": "house"},
-            {"text": "Bazén", "type": "house"},
-            {"text": "Myčka", "type": "house"},
-            {"text": "Odpadky", "type": "house"},
-            {"text": "Okna", "type": "house"},
-            {"text": "Popelnice Dirk/Pam", "type": "house"},
-            {"text": "Rybičky jídlo", "type": "auto"},
-            {"text": "Kamery", "type": "auto"},
-            {"text": "Pozamykat", "type": "house"},
-            {"text": "Úklid zahrada", "type": "house"},
-            {"text": "Záhon", "type": "house"},
-            {"text": "Nuki nabít", "type": "auto"},
-            {"text": "Vypnout klimy", "type": "house"},
-            {"text": "Server", "type": "house"},
-            {"text": "Zaplé pc", "type": "auto"},
-            {"text": "Oholit", "type": "house"},
-            {"text": "Vysprchovat", "type": "house"},
-            {"text": "Rybičky Dirk/Pam", "type": "auto"},
-            {"text": "Pošta Dirk", "type": "house"},
-            {"text": "Dálniční česko", "type": "auto"},
-            {"text": "Sudy pivo", "type": "auto"}
-        ],
-        "sk": [
-            {"text": "€", "type": "auto"},
-            {"text": "Baterky", "type": "auto"},
-            {"text": "CZK", "type": "auto"},
-            {"text": "Čítačky", "type": "auto"},
-            {"text": "Kamery rybičky", "type": "auto"},
-            {"text": "Lednička převozní", "type": "auto"},
-            {"text": "Léky", "type": "auto"},
-            {"text": "Macbook", "type": "auto"},
-            {"text": "Nabíječka hodinky", "type": "auto"},
-            {"text": "Nákup NR+HC", "type": "auto"},
-            {"text": "Nehty", "type": "auto"},
-            {"text": "Pasy", "type": "auto"},
-            {"text": "Pití cesta", "type": "auto"},
-            {"text": "Power auto", "type": "auto"},
-            {"text": "Powerbanka", "type": "auto"},
-            {"text": "Red bull", "type": "auto"},
-            {"text": "Sledovací karty", "type": "auto"},
-            {"text": "Šipky", "type": "auto"},
-            {"text": "Telefony", "type": "auto"},
-            {"text": "Teploměr", "type": "auto"},
-            {"text": "Stolek pc", "type": "auto"},
-            {"text": "Helmy", "type": "auto"},
-            {"text": "Tužka", "type": "auto"},
-            {"text": "Joystick", "type": "auto"},
-            {"text": "Jídlo lednička", "type": "auto"},
-            {"text": "Batohy", "type": "auto"},
-            {"text": "Ntb", "type": "auto"},
-            {"text": "Dálníční slovensko", "type": "auto"},
-            {"text": "Chladící pc", "type": "auto"},
-            {"text": "Air/smart tag", "type": "auto"},
-            {"text": "Kufry", "type": "auto"},
-            {"text": "Kosmetika", "type": "auto"},
-            {"text": "Nabíjerná + kabely", "type": "auto"},
-            {"text": "Ntb taška", "type": "auto"},
-            {"text": "Sluchátka", "type": "auto"},
-            {"text": "Tablety", "type": "auto"},
-            {"text": "Odšťavňovač", "type": "auto"},
-            {"text": "Kotel", "type": "house"},
-            {"text": "Topení", "type": "house"},
-            {"text": "Bazén", "type": "house"},
-            {"text": "Myčka", "type": "house"},
-            {"text": "Odpadky", "type": "house"},
-            {"text": "Okna", "type": "house"},
-            {"text": "Popelnice Dirk/Pam", "type": "house"},
-            {"text": "Rybičky jídlo", "type": "auto"},
-            {"text": "Kamery", "type": "auto"},
-            {"text": "Pozamykat", "type": "house"},
-            {"text": "Úklid zahrada", "type": "house"},
-            {"text": "Záhon", "type": "house"},
-            {"text": "Nuki nabít", "type": "auto"},
-            {"text": "Vypnout klimy", "type": "house"},
-            {"text": "Server", "type": "house"},
-            {"text": "Zaplé pc", "type": "auto"},
-            {"text": "Oholit", "type": "house"},
-            {"text": "Vysprchovat", "type": "house"},
-            {"text": "Rybičky Dirk/Pam", "type": "auto"},
-            {"text": "Pošta Dirk", "type": "house"},
-            {"text": "Dálniční česko", "type": "auto"}
-        ],
-        "chata": [
-            {"text": "€", "type": "auto"},
-            {"text": "Baterky", "type": "auto"},
-            {"text": "CZK", "type": "auto"},
-            {"text": "Lednička převozní", "type": "auto"},
-            {"text": "Macbook", "type": "auto"},
-            {"text": "Nabíječka hodinky", "type": "auto"},
-            {"text": "Nehty", "type": "auto"},
-            {"text": "Pití cesta", "type": "auto"},
-            {"text": "Power auto", "type": "auto"},
-            {"text": "Powerbanka", "type": "auto"},
-            {"text": "Red bull", "type": "auto"},
-            {"text": "Šipky", "type": "auto"},
-            {"text": "Telefony", "type": "auto"},
-            {"text": "Stolek pc", "type": "auto"},
-            {"text": "Tužka", "type": "auto"},
-            {"text": "Ntb", "type": "auto"},
-            {"text": "Chladící pc", "type": "auto"},
-            {"text": "Nabíjerná + kabely", "type": "auto"},
-            {"text": "Ntb taška", "type": "auto"},
-            {"text": "Sluchátka", "type": "auto"},
-            {"text": "Odšťavňovač", "type": "auto"},
-            {"text": "Kotel", "type": "house"},
-            {"text": "Topení", "type": "house"},
-            {"text": "Bazén", "type": "house"},
-            {"text": "Myčka", "type": "house"},
-            {"text": "Odpadky", "type": "house"},
-            {"text": "Kamery", "type": "auto"},
-            {"text": "Záhon", "type": "house"},
-            {"text": "Nuki nabít", "type": "auto"},
-            {"text": "Vypnout klimy", "type": "house"},
-            {"text": "Server", "type": "house"},
-            {"text": "Zaplé pc", "type": "auto"},
-            {"text": "Oholit", "type": "house"},
-            {"text": "Vysprchovat", "type": "house"}
-        ]
-    };
+    let musters = JSON.parse(localStorage.getItem('smrk_travel_musters')) || {};
+
+    let savedMaster = JSON.parse(localStorage.getItem('smrk_travel_master'));
+    window.globalMusterMasterList = Array.isArray(savedMaster) ? savedMaster : [];
 
     let historyStack = [];
     const maxHistorySteps = 20;
@@ -845,11 +685,9 @@
             currentList: JSON.parse(JSON.stringify(currentList)),
             musters: JSON.parse(JSON.stringify(musters)),
             categories: JSON.parse(JSON.stringify(categories)),
-            masterList: window.globalMusterMasterList ? JSON.parse(JSON.stringify(window.globalMusterMasterList)) : []
+            masterList: JSON.parse(JSON.stringify(window.globalMusterMasterList || []))
         });
-        if (historyStack.length > maxHistorySteps) {
-            historyStack.shift();
-        }
+        if (historyStack.length > maxHistorySteps) historyStack.shift();
         updateUndoButton();
     }
 
@@ -859,10 +697,7 @@
         currentList = prevState.currentList;
         musters = prevState.musters;
         categories = prevState.categories;
-        if (prevState.masterList) {
-            window.globalMusterMasterList = prevState.masterList;
-        }
-        
+        window.globalMusterMasterList = prevState.masterList || [];
         saveDataSilent();
         renderCurrent();
         renderMuster();
@@ -871,9 +706,7 @@
 
     function updateUndoButton() {
         const btn = document.getElementById('undoBtn');
-        if (btn) {
-            btn.disabled = historyStack.length === 0;
-        }
+        if (btn) btn.disabled = historyStack.length === 0;
     }
 
     function saveData() {
@@ -890,18 +723,18 @@
 
     function exportData() {
         const data = {
-            currentList: currentList,
-            categories: categories,
-            musters: musters,
+            currentList,
+            categories,
+            musters,
             masterList: window.globalMusterMasterList || []
         };
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
-        const downloadAnchor = document.createElement('a');
-        downloadAnchor.setAttribute("href", dataStr);
-        downloadAnchor.setAttribute("download", "cestovni_seznam_backup.json");
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        downloadAnchor.remove();
+        const a = document.createElement('a');
+        a.setAttribute("href", dataStr);
+        a.setAttribute("download", "cestovni_seznam_backup.json");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
     }
 
     function importData(event) {
@@ -915,10 +748,7 @@
                 currentList = Array.isArray(imported.currentList) ? imported.currentList : currentList;
                 categories = (imported.categories && typeof imported.categories === 'object') ? imported.categories : categories;
                 musters = (imported.musters && typeof imported.musters === 'object') ? imported.musters : musters;
-                if (imported.masterList && Array.isArray(imported.masterList)) {
-                    window.globalMusterMasterList = imported.masterList;
-                }
-                
+                if (Array.isArray(imported.masterList)) window.globalMusterMasterList = imported.masterList;
                 saveDataSilent();
                 renderCurrent();
                 renderMuster();
@@ -932,31 +762,26 @@
     }
 
     function toggleForm(formId) {
-        const form = document.getElementById(formId);
-        form.classList.toggle('open');
+        document.getElementById(formId).classList.toggle('open');
     }
 
     function switchTab(tab) {
         document.querySelectorAll('.tab-btn').forEach((b, idx) => {
-            if(idx < 2) b.classList.toggle('active', (idx === 0 && tab === 'current') || (idx === 1 && tab === 'muster'));
+            if (idx < 2) b.classList.toggle('active', (idx === 0 && tab === 'current') || (idx === 1 && tab === 'muster'));
         });
         document.getElementById('view-current').classList.toggle('active', tab === 'current');
         document.getElementById('view-muster').classList.toggle('active', tab === 'muster');
-        if(tab === 'current') renderCurrent();
-        if(tab === 'muster') renderMuster();
+        if (tab === 'current') renderCurrent();
+        if (tab === 'muster') renderMuster();
     }
 
     let activeMusterKey = 'all';
-    
-    let filterState = {
-        active: true,
-        done: true,
-        skipped: true
-    };
+    let filterState = { active: true, done: true, skipped: true };
+    let musterMissingFilter = 'none';
 
     function toggleFilter(type) {
         if (type === 'all') {
-            let allOn = filterState.active && filterState.done && filterState.skipped;
+            const allOn = filterState.active && filterState.done && filterState.skipped;
             filterState.active = !allOn;
             filterState.done = !allOn;
             filterState.skipped = !allOn;
@@ -971,12 +796,8 @@
         document.getElementById('filter-active').classList.toggle('active', filterState.active);
         document.getElementById('filter-done').classList.toggle('active', filterState.done);
         document.getElementById('filter-skipped').classList.toggle('active', filterState.skipped);
-        
-        let allActive = filterState.active && filterState.done && filterState.skipped;
-        document.getElementById('filter-all').classList.toggle('active', allActive);
+        document.getElementById('filter-all').classList.toggle('active', filterState.active && filterState.done && filterState.skipped);
     }
-
-    let musterMissingFilter = 'none';
 
     function switchMuster(key) {
         activeMusterKey = key;
@@ -985,49 +806,36 @@
     }
 
     function setMusterMissingFilter(filterType) {
-        if (musterMissingFilter === filterType) {
-            musterMissingFilter = 'none';
-        } else {
-            musterMissingFilter = filterType;
-        }
+        musterMissingFilter = musterMissingFilter === filterType ? 'none' : filterType;
         renderMuster();
     }
 
     function getItemCategories(text) {
-        let matchedLabels = [];
-        for (let [catKey, items] of Object.entries(musters)) {
-            if (Array.isArray(items) && items.some(i => i.text.toLowerCase() === text.toLowerCase())) {
-                if (categories[catKey]) {
-                    matchedLabels.push(`<span class="badge-interactive active" style="opacity:1;">${categories[catKey].label}</span>`);
-                }
+        const matchedLabels = [];
+        for (const [catKey, items] of Object.entries(musters)) {
+            if (Array.isArray(items) && items.some(i => i.text.toLowerCase() === text.toLowerCase()) && categories[catKey]) {
+                matchedLabels.push(`<span class="badge-interactive active" style="opacity:1;">${categories[catKey].label}</span>`);
             }
         }
         return matchedLabels.join(' ');
     }
 
     function getUnassignedItems() {
-        let allMaster = window.globalMusterMasterList || [];
+        const allMaster = window.globalMusterMasterList || [];
         return allMaster.filter(item => {
-            let assignedInAny = false;
-            for (let [catKey, items] of Object.entries(musters)) {
-                if (Array.isArray(items) && items.some(i => i.text.toLowerCase() === item.text.toLowerCase())) {
-                    assignedInAny = true;
-                    break;
-                }
+            for (const items of Object.values(musters)) {
+                if (Array.isArray(items) && items.some(i => i.text.toLowerCase() === item.text.toLowerCase())) return false;
             }
-            return !assignedInAny;
+            return true;
         });
     }
 
     function loadUnassignedSubmuster() {
-        let unassigned = getUnassignedItems();
+        const unassigned = getUnassignedItems();
         let addedAny = false;
         unassigned.forEach(templateItem => {
             if (!currentList.some(i => i.text.toLowerCase() === templateItem.text.toLowerCase())) {
-                if (!addedAny) {
-                    saveData();
-                    addedAny = true;
-                }
+                if (!addedAny) { saveData(); addedAny = true; }
                 currentList.push({
                     id: Date.now() + Math.random(),
                     text: templateItem.text,
@@ -1050,7 +858,7 @@
         const chkGroup = document.getElementById('newCheckboxes');
         chkGroup.innerHTML = '';
 
-        for (let [key, cat] of Object.entries(categories)) {
+        for (const [key, cat] of Object.entries(categories)) {
             const btn = document.createElement('button');
             btn.className = 'btn-submuster';
             btn.innerHTML = `${cat.label}`;
@@ -1073,18 +881,15 @@
         const container = document.getElementById('currentContainer');
         container.innerHTML = '';
 
-        let filtered = currentList.filter(item => {
+        const filtered = currentList.filter(item => {
             if (item.status === 'normal' && filterState.active) return true;
             if (item.status === 'done' && filterState.done) return true;
             if (item.status === 'skipped' && filterState.skipped) return true;
             return false;
         });
 
-        let autoItems = filtered.filter(i => i.type === 'auto');
-        let houseItems = filtered.filter(i => i.type === 'house');
-
-        renderColumn(container, '🚗', autoItems);
-        renderColumn(container, '🏠', houseItems);
+        renderColumn(container, '🚗', filtered.filter(i => i.type === 'auto'));
+        renderColumn(container, '🏠', filtered.filter(i => i.type === 'house'));
         updateFilterButtonsUI();
     }
 
@@ -1100,15 +905,13 @@
         const ul = document.createElement('ul');
         ul.className = 'item-list';
 
-        let sorted = [...items].sort((a, b) => {
-            let aVal = (a.status === 'normal') ? 0 : 1;
-            let bVal = (b.status === 'normal') ? 0 : 1;
+        const sorted = [...items].sort((a, b) => {
+            const aVal = a.status === 'normal' ? 0 : 1;
+            const bVal = b.status === 'normal' ? 0 : 1;
             if (aVal !== bVal) return aVal - bVal;
-
-            let aImp = a.important ? 0 : 1;
-            let bImp = b.important ? 0 : 1;
+            const aImp = a.important ? 0 : 1;
+            const bImp = b.important ? 0 : 1;
             if (aImp !== bImp) return aImp - bImp;
-
             return a.text.localeCompare(b.text, 'cs');
         });
 
@@ -1123,19 +926,15 @@
             sorted.forEach(item => {
                 const li = document.createElement('li');
                 li.className = `item-row ${item.status === 'done' ? 'is-done' : ''} ${item.status === 'skipped' ? 'is-skipped' : ''} ${item.important ? 'is-important' : ''}`;
-                
-                let badgesHtml = getItemCategories(item.text);
-
                 li.innerHTML = `
                     <div class="item-content" onclick="toggleStatus(${item.id})">
                         <input type="checkbox" ${item.status === 'done' ? 'checked' : ''} onclick="event.stopPropagation(); toggleStatus(${item.id})">
                         <span class="item-text">${item.text}</span>
-                        <span class="item-badges">${badgesHtml}</span>
+                        <span class="item-badges">${getItemCategories(item.text)}</span>
                     </div>
                     <div class="item-actions" style="display: flex; gap: 4px; align-items: center;">
                         <button class="action-btn ${item.important ? 'important-active' : ''}" onclick="toggleImportant(${item.id})" title="Důležité">❗</button>
                         <button class="action-btn ${item.status === 'skipped' ? 'skip-active' : ''}" onclick="toggleSkip(${item.id})" title="Vynechat">⏭️</button>
-                        <button class="action-btn" onclick="deleteCurrent(${item.id})" title="Smazat">❌</button>
                     </div>
                 `;
                 ul.appendChild(li);
@@ -1149,7 +948,7 @@
         const tabsContainer = document.getElementById('musterTabs');
         tabsContainer.innerHTML = `<button class="tab-btn ${activeMusterKey === 'all' ? 'active' : ''}" onclick="switchMuster('all')" title="Vše">📚</button>`;
 
-        for (let [key, cat] of Object.entries(categories)) {
+        for (const [key, cat] of Object.entries(categories)) {
             const btn = document.createElement('button');
             btn.className = `tab-btn ${activeMusterKey === key ? 'active' : ''}`;
             btn.innerHTML = `${cat.label}`;
@@ -1164,16 +963,14 @@
         unassignedTabBtn.onclick = () => switchMuster('unassigned');
         tabsContainer.appendChild(unassignedTabBtn);
 
-        const globalBox = document.getElementById('globalMusterAddBox');
-        globalBox.style.display = (activeMusterKey === 'all') ? 'flex' : 'none';
-
+        document.getElementById('globalMusterAddBox').style.display = activeMusterKey === 'all' ? 'flex' : 'none';
         const filterBar = document.getElementById('musterFilterBar');
-        filterBar.style.display = (activeMusterKey === 'all') ? 'flex' : 'none';
+        filterBar.style.display = activeMusterKey === 'all' ? 'flex' : 'none';
 
         if (activeMusterKey === 'all') {
             const globalChk = document.getElementById('globalMusterCheckboxes');
             globalChk.innerHTML = '';
-            for (let [key, cat] of Object.entries(categories)) {
+            for (const [key, cat] of Object.entries(categories)) {
                 const label = document.createElement('label');
                 label.className = 'checkbox-option';
                 label.innerHTML = `<input type="checkbox" id="globalChk_${key}" value="${key}"> ${cat.label}`;
@@ -1182,214 +979,98 @@
 
             const filterBtnsContainer = document.getElementById('musterFilterButtons');
             filterBtnsContainer.innerHTML = '';
-            
-            let allBtn = document.createElement('button');
-            allBtn.className = `filter-btn ${musterMissingFilter === 'none' ? 'active' : ''}`;
-            allBtn.innerHTML = '🌐';
-            allBtn.title = 'Vše';
-            allBtn.onclick = () => setMusterMissingFilter('none');
-            filterBtnsContainer.appendChild(allBtn);
 
-            let currBtn = document.createElement('button');
-            currBtn.className = `filter-btn ${musterMissingFilter === 'current' ? 'active' : ''}`;
-            currBtn.innerHTML = '📝';
-            currBtn.title = 'Chybí v aktuálním seznamu';
-            currBtn.onclick = () => setMusterMissingFilter('current');
-            filterBtnsContainer.appendChild(currBtn);
+            const addFilterBtn = (type, html, title) => {
+                const b = document.createElement('button');
+                b.className = `filter-btn ${musterMissingFilter === type ? 'active' : ''}`;
+                b.innerHTML = html;
+                b.title = title;
+                b.onclick = () => setMusterMissingFilter(type);
+                filterBtnsContainer.appendChild(b);
+            };
 
-            let autoBtn = document.createElement('button');
-            autoBtn.className = `filter-btn ${musterMissingFilter === 'type_auto' ? 'active' : ''}`;
-            autoBtn.innerHTML = '🚗';
-            autoBtn.title = 'Auto';
-            autoBtn.onclick = () => setMusterMissingFilter('type_auto');
-            filterBtnsContainer.appendChild(autoBtn);
-
-            let houseBtn = document.createElement('button');
-            houseBtn.className = `filter-btn ${musterMissingFilter === 'type_house' ? 'active' : ''}`;
-            houseBtn.innerHTML = '🏠';
-            houseBtn.title = 'Dům';
-            houseBtn.onclick = () => setMusterMissingFilter('type_house');
-            filterBtnsContainer.appendChild(houseBtn);
-
-            for (let [key, cat] of Object.entries(categories)) {
-                let fBtn = document.createElement('button');
-                fBtn.className = `filter-btn ${musterMissingFilter === key ? 'active' : ''}`;
-                fBtn.innerHTML = `${cat.label}`;
-                fBtn.title = `Chybí v kategorii`;
-                fBtn.onclick = () => setMusterMissingFilter(key);
-                filterBtnsContainer.appendChild(fBtn);
+            addFilterBtn('none', '🌐', 'Vše');
+            addFilterBtn('current', '📝', 'Chybí v aktuálním seznamu');
+            addFilterBtn('type_auto', '🚗', 'Auto');
+            addFilterBtn('type_house', '🏠', 'Dům');
+            for (const [key, cat] of Object.entries(categories)) {
+                addFilterBtn(key, cat.label, 'Chybí v kategorii');
             }
-
-            let unassignedFilterBtn = document.createElement('button');
-            unassignedFilterBtn.className = `filter-btn ${musterMissingFilter === 'unassigned' ? 'active' : ''}`;
-            unassignedFilterBtn.innerHTML = '❓';
-            unassignedFilterBtn.title = 'Nezařazené';
-            unassignedFilterBtn.onclick = () => setMusterMissingFilter('unassigned');
-            filterBtnsContainer.appendChild(unassignedFilterBtn);
+            addFilterBtn('unassigned', '❓', 'Nezařazené');
         }
 
         const ul = document.getElementById('musterList');
         ul.innerHTML = '';
+        const categoryKeys = Object.keys(categories);
 
-        let categoryKeys = Object.keys(categories);
-
+        let itemsArray = [];
         if (activeMusterKey === 'all') {
-            let allItemsMap = new Map();
-            
-            if (window.globalMusterMasterList && Array.isArray(window.globalMusterMasterList)) {
-                window.globalMusterMasterList.forEach(i => {
-                    allItemsMap.set(i.text.toLowerCase(), { text: i.text, type: i.type });
-                });
-            }
-
+            const map = new Map();
+            (window.globalMusterMasterList || []).forEach(i => map.set(i.text.toLowerCase(), { text: i.text, type: i.type }));
             Object.values(musters).forEach(list => {
-                if (Array.isArray(list)) {
-                    list.forEach(i => {
-                        if (!allItemsMap.has(i.text.toLowerCase())) {
-                            allItemsMap.set(i.text.toLowerCase(), { text: i.text, type: i.type });
-                        }
-                    });
-                }
+                if (Array.isArray(list)) list.forEach(i => {
+                    if (!map.has(i.text.toLowerCase())) map.set(i.text.toLowerCase(), { text: i.text, type: i.type });
+                });
             });
-
-            let itemsArray = Array.from(allItemsMap.values());
+            itemsArray = Array.from(map.values());
 
             if (musterMissingFilter === 'current') {
-                itemsArray = itemsArray.filter(item => {
-                    let inCurrent = currentList.some(i => i.text.toLowerCase() === item.text.toLowerCase());
-                    return !inCurrent;
-                });
+                itemsArray = itemsArray.filter(item => !currentList.some(i => i.text.toLowerCase() === item.text.toLowerCase()));
             } else if (musterMissingFilter === 'type_auto') {
                 itemsArray = itemsArray.filter(item => item.type === 'auto');
             } else if (musterMissingFilter === 'type_house') {
                 itemsArray = itemsArray.filter(item => item.type === 'house');
             } else if (musterMissingFilter === 'unassigned') {
-                let unassignedList = getUnassignedItems();
+                const unassignedList = getUnassignedItems();
                 itemsArray = itemsArray.filter(item => unassignedList.some(u => u.text.toLowerCase() === item.text.toLowerCase()));
             } else if (musterMissingFilter !== 'none') {
-                itemsArray = itemsArray.filter(item => {
-                    let inCat = (musters[musterMissingFilter] || []).some(i => i.text.toLowerCase() === item.text.toLowerCase());
-                    return !inCat;
-                });
+                itemsArray = itemsArray.filter(item => !(musters[musterMissingFilter] || []).some(i => i.text.toLowerCase() === item.text.toLowerCase()));
             }
-
-            itemsArray.sort((a,b) => a.text.localeCompare(b.text, 'cs')).forEach(item => {
-                const li = document.createElement('li');
-                li.className = 'item-row';
-                
-                let typeIcon = item.type === 'house' ? '🏠' : '🚗';
-
-                let badgesHtml = '';
-                categoryKeys.forEach(catKey => {
-                    let catObj = categories[catKey];
-                    let inThisCat = (musters[catKey] || []).some(i => i.text.toLowerCase() === item.text.toLowerCase());
-                    let activeClass = inThisCat ? 'active' : '';
-                    badgesHtml += `<span class="badge-interactive ${activeClass}" onclick="toggleItemCategory('${item.text.replace(/'/g, "\\'")}', '${catKey}')" title="Přepnout v šabloně">${catObj.label}</span>`;
-                });
-
-                li.innerHTML = `
-                    <div class="item-content" onclick="addOneToCurrent('${item.text.replace(/'/g, "\\'")}', '${item.type}')" title="Přidat do aktuálního">
-                        <span class="item-text">${item.text}</span>
-                    </div>
-                    <div class="item-actions" style="margin-left: auto; display: flex; gap: 8px; align-items: center;">
-                        <span class="item-badges" style="margin-left: 0;">${badgesHtml}</span>
-                        <button class="type-toggle-btn" onclick="toggleGlobalItemType('${item.text.replace(/'/g, "\\'")}')" title="Přepnout typ (Auto/Dům)">${typeIcon}</button>
-                        <button class="action-btn" onclick="deleteGlobalMusterItem('${item.text.replace(/'/g, "\\'")}')" title="Smazat úplně">❌</button>
-                    </div>
-                `;
-                ul.appendChild(li);
-            });
         } else if (activeMusterKey === 'unassigned') {
-            let unassignedItems = getUnassignedItems();
-            let sortedItems = [...unassignedItems].sort((a, b) => a.text.localeCompare(b.text, 'cs'));
-
-            sortedItems.forEach((item) => {
-                const li = document.createElement('li');
-                li.className = 'item-row';
-                
-                let typeIcon = item.type === 'house' ? '🏠' : '🚗';
-
-                let badgesHtml = '';
-                categoryKeys.forEach(catKey => {
-                    let catObj = categories[catKey];
-                    let inThisCat = (musters[catKey] || []).some(i => i.text.toLowerCase() === item.text.toLowerCase());
-                    let activeClass = inThisCat ? 'active' : '';
-                    badgesHtml += `<span class="badge-interactive ${activeClass}" onclick="toggleItemCategory('${item.text.replace(/'/g, "\\'")}', '${catKey}')" title="Přepnout v šabloně">${catObj.label}</span>`;
-                });
-
-                li.innerHTML = `
-                    <div class="item-content" onclick="addOneToCurrent('${item.text.replace(/'/g, "\\'")}', '${item.type}')" title="Přidat do aktuálního">
-                        <span class="item-text">${item.text}</span>
-                    </div>
-                    <div class="item-actions" style="display: flex; gap: 8px; align-items: center;">
-                        <span class="item-badges" style="margin-left: 0;">${badgesHtml}</span>
-                        <button class="type-toggle-btn" onclick="toggleGlobalItemType('${item.text.replace(/'/g, "\\'")}')" title="Přepnout typ (Auto/Dům)">${typeIcon}</button>
-                        <button class="action-btn" onclick="deleteGlobalMusterItem('${item.text.replace(/'/g, "\\'")}')" title="Smazat úplně">❌</button>
-                    </div>
-                `;
-                ul.appendChild(li);
-            });
+            itemsArray = getUnassignedItems();
         } else {
-            let items = musters[activeMusterKey] || [];
-            let sortedItems = [...items].sort((a, b) => a.text.localeCompare(b.text, 'cs'));
-
-            sortedItems.forEach((item) => {
-                const li = document.createElement('li');
-                li.className = 'item-row';
-                
-                let typeIcon = item.type === 'house' ? '🏠' : '🚗';
-
-                let badgesHtml = '';
-                categoryKeys.forEach(catKey => {
-                    let catObj = categories[catKey];
-                    let inThisCat = (musters[catKey] || []).some(i => i.text.toLowerCase() === item.text.toLowerCase());
-                    let activeClass = inThisCat ? 'active' : '';
-                    badgesHtml += `<span class="badge-interactive ${activeClass}" onclick="toggleItemCategory('${item.text.replace(/'/g, "\\'")}', '${catKey}')" title="Přepnout v šabloně">${catObj.label}</span>`;
-                });
-
-                li.innerHTML = `
-                    <div class="item-content" onclick="addOneToCurrent('${item.text.replace(/'/g, "\\'")}', '${item.type}')" title="Přidat do aktuálního">
-                        <span class="item-text">${item.text}</span>
-                    </div>
-                    <div class="item-actions" style="display: flex; gap: 8px; align-items: center;">
-                        <span class="item-badges" style="margin-left: 0;">${badgesHtml}</span>
-                        <button class="type-toggle-btn" onclick="toggleGlobalItemType('${item.text.replace(/'/g, "\\'")}')" title="Přepnout typ (Auto/Dům)">${typeIcon}</button>
-                        <button class="action-btn" onclick="deleteMusterByName('${item.text.replace(/'/g, "\\'")}')" title="Smazat">❌</button>
-                    </div>
-                `;
-                ul.appendChild(li);
-            });
+            itemsArray = musters[activeMusterKey] || [];
         }
-    }
 
-    let savedMaster = JSON.parse(localStorage.getItem('smrk_travel_master'));
-    if (savedMaster && Array.isArray(savedMaster)) {
-        window.globalMusterMasterList = savedMaster;
-    } else {
-        window.globalMusterMasterList = [];
-        let map = new Map();
-        Object.values(musters).forEach(list => {
-            if (Array.isArray(list)) {
-                list.forEach(i => map.set(i.text.toLowerCase(), { text: i.text, type: i.type || 'auto' }));
-            }
+        [...itemsArray].sort((a, b) => a.text.localeCompare(b.text, 'cs')).forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'item-row';
+            const typeIcon = item.type === 'house' ? '🏠' : '🚗';
+            const safeText = item.text.replace(/'/g, "\\'");
+
+            const badgesHtml = categoryKeys.map(catKey => {
+                const catObj = categories[catKey];
+                const inThisCat = (musters[catKey] || []).some(i => i.text.toLowerCase() === item.text.toLowerCase());
+                return `<span class="badge-interactive ${inThisCat ? 'active' : ''}" onclick="toggleItemCategory('${safeText}', '${catKey}')" title="Přepnout v šabloně">${catObj.label}</span>`;
+            }).join('');
+
+            const delFn = (activeMusterKey === 'all' || activeMusterKey === 'unassigned')
+                ? `deleteGlobalMusterItem('${safeText}')`
+                : `deleteMusterByName('${safeText}')`;
+
+            li.innerHTML = `
+                <div class="item-content" onclick="addOneToCurrent('${safeText}', '${item.type}')" title="Přidat do aktuálního">
+                    <span class="item-text">${item.text}</span>
+                </div>
+                <div class="item-actions" style="margin-left: auto; display: flex; gap: 8px; align-items: center;">
+                    <span class="item-badges" style="margin-left: 0;">${badgesHtml}</span>
+                    <button class="type-toggle-btn" onclick="toggleGlobalItemType('${safeText}')" title="Přepnout typ (Auto/Dům)">${typeIcon}</button>
+                    <button class="action-btn" onclick="${delFn}" title="Smazat">❌</button>
+                </div>
+            `;
+            ul.appendChild(li);
         });
-        window.globalMusterMasterList = Array.from(map.values());
     }
 
     function toggleGlobalItemType(text) {
         saveData();
-        if (window.globalMusterMasterList) {
-            let found = window.globalMusterMasterList.find(i => i.text.toLowerCase() === text.toLowerCase());
-            if (found) {
-                found.type = found.type === 'house' ? 'auto' : 'house';
-            }
-        }
-        for (let key of Object.keys(musters)) {
+        const found = (window.globalMusterMasterList || []).find(i => i.text.toLowerCase() === text.toLowerCase());
+        const nextType = found ? (found.type === 'house' ? 'auto' : 'house') : 'house';
+        if (found) found.type = nextType;
+        for (const key of Object.keys(musters)) {
             if (Array.isArray(musters[key])) {
-                let foundInMuster = musters[key].find(i => i.text.toLowerCase() === text.toLowerCase());
-                if (foundInMuster) {
-                    foundInMuster.type = foundInMuster.type === 'house' ? 'auto' : 'house';
-                }
+                const m = musters[key].find(i => i.text.toLowerCase() === text.toLowerCase());
+                if (m) m.type = nextType;
             }
         }
         saveDataSilent();
@@ -1399,40 +1080,23 @@
     function toggleItemCategory(text, catKey) {
         saveData();
         if (!musters[catKey]) musters[catKey] = [];
-        let idx = musters[catKey].findIndex(i => i.text.toLowerCase() === text.toLowerCase());
-        
+        const idx = musters[catKey].findIndex(i => i.text.toLowerCase() === text.toLowerCase());
         let foundType = 'auto';
-        for (let list of Object.values(musters)) {
-            if (Array.isArray(list)) {
-                let found = list.find(i => i.text.toLowerCase() === text.toLowerCase());
-                if (found) {
-                    foundType = found.type;
-                    break;
-                }
-            }
-        }
-        if (window.globalMusterMasterList) {
-            let foundMaster = window.globalMusterMasterList.find(i => i.text.toLowerCase() === text.toLowerCase());
-            if (foundMaster) foundType = foundMaster.type;
-        }
+        const masterMatch = (window.globalMusterMasterList || []).find(i => i.text.toLowerCase() === text.toLowerCase());
+        if (masterMatch) foundType = masterMatch.type;
 
-        if (idx > -1) {
-            musters[catKey].splice(idx, 1);
-        } else {
-            musters[catKey].push({ text: text, type: foundType });
-        }
+        if (idx > -1) musters[catKey].splice(idx, 1);
+        else musters[catKey].push({ text, type: foundType });
         saveDataSilent();
         renderMuster();
     }
 
     function deleteGlobalMusterItem(text) {
         saveData();
-        for (let key of Object.keys(musters)) {
-            musters[key] = musters[key].filter(i => i.text.toLowerCase() !== text.toLowerCase());
+        for (const key of Object.keys(musters)) {
+            musters[key] = (musters[key] || []).filter(i => i.text.toLowerCase() !== text.toLowerCase());
         }
-        if (window.globalMusterMasterList) {
-            window.globalMusterMasterList = window.globalMusterMasterList.filter(i => i.text.toLowerCase() !== text.toLowerCase());
-        }
+        window.globalMusterMasterList = (window.globalMusterMasterList || []).filter(i => i.text.toLowerCase() !== text.toLowerCase());
         saveDataSilent();
         renderMuster();
     }
@@ -1440,9 +1104,7 @@
     function clearGlobalMasterDatabase() {
         if (confirm("Opravdu chceš vymazat celou databázi musterů?")) {
             saveData();
-            for (let key of Object.keys(musters)) {
-                musters[key] = [];
-            }
+            for (const key of Object.keys(musters)) musters[key] = [];
             window.globalMusterMasterList = [];
             saveDataSilent();
             renderMuster();
@@ -1452,13 +1114,7 @@
     function addOneToCurrent(text, type) {
         if (!currentList.some(i => i.text.toLowerCase() === text.toLowerCase())) {
             saveData();
-            currentList.push({
-                id: Date.now() + Math.random(),
-                text: text,
-                type: type,
-                status: 'normal',
-                important: false
-            });
+            currentList.push({ id: Date.now() + Math.random(), text, type, status: 'normal', important: false });
             saveDataSilent();
             renderMuster();
             renderCurrent();
@@ -1495,48 +1151,32 @@
     function addItemCurrent(e) {
         e.preventDefault();
         const input = document.getElementById('newItemName');
-        const typeSelect = document.getElementById('newItemType');
+        const type = document.getElementById('newItemType').value;
         const text = input.value.trim();
-        const type = typeSelect.value;
         if (!text) return;
 
         saveData();
-
         if (!currentList.some(i => i.text.toLowerCase() === text.toLowerCase())) {
-            currentList.push({
-                id: Date.now(),
-                text: text,
-                type: type,
-                status: 'normal',
-                important: false
-            });
+            currentList.push({ id: Date.now(), text, type, status: 'normal', important: false });
         }
 
         const masterChk = document.getElementById('chkMasterSave');
-        const shouldSaveMaster = masterChk && masterChk.checked;
-
-        if (shouldSaveMaster) {
-            if (!window.globalMusterMasterList) window.globalMusterMasterList = [];
-            let existingMaster = window.globalMusterMasterList.find(i => i.text.toLowerCase() === text.toLowerCase());
-            if (existingMaster) {
-                existingMaster.type = type;
-            } else {
-                window.globalMusterMasterList.push({ text: text, type: type });
-            }
+        if (masterChk && masterChk.checked) {
+            const existing = window.globalMusterMasterList.find(i => i.text.toLowerCase() === text.toLowerCase());
+            if (existing) existing.type = type;
+            else window.globalMusterMasterList.push({ text, type });
+            masterChk.checked = false;
         }
 
-        for (let key of Object.keys(categories)) {
+        for (const key of Object.keys(categories)) {
             const chk = document.getElementById(`chkMuster_${key}`);
             if (chk && chk.checked) {
                 if (!musters[key]) musters[key] = [];
-                if (!musters[key].some(i => i.text.toLowerCase() === text.toLowerCase())) {
-                    musters[key].push({ text: text, type: type });
-                }
+                if (!musters[key].some(i => i.text.toLowerCase() === text.toLowerCase())) musters[key].push({ text, type });
                 chk.checked = false;
             }
         }
 
-        if (masterChk) masterChk.checked = false;
         input.value = '';
         saveDataSilent();
         renderCurrent();
@@ -1546,47 +1186,31 @@
     function addItemMusterGlobal(e) {
         e.preventDefault();
         const input = document.getElementById('newGlobalMusterName');
-        const typeSelect = document.getElementById('newGlobalMusterType');
+        const type = document.getElementById('newGlobalMusterType').value;
         const text = input.value.trim();
-        const type = typeSelect.value;
         if (!text) return;
 
         saveData();
-
-        for (let key of Object.keys(categories)) {
+        for (const key of Object.keys(categories)) {
             const chk = document.getElementById(`globalChk_${key}`);
             if (chk && chk.checked) {
                 if (!musters[key]) musters[key] = [];
-                if (!musters[key].some(i => i.text.toLowerCase() === text.toLowerCase())) {
-                    musters[key].push({ text: text, type: type });
-                }
+                if (!musters[key].some(i => i.text.toLowerCase() === text.toLowerCase())) musters[key].push({ text, type });
                 chk.checked = false;
             }
         }
 
-        if (!window.globalMusterMasterList) window.globalMusterMasterList = [];
-        let existingMaster = window.globalMusterMasterList.find(i => i.text.toLowerCase() === text.toLowerCase());
-        if (existingMaster) {
-            existingMaster.type = type;
-        } else {
-            window.globalMusterMasterList.push({ text: text, type: type });
-        }
+        const existing = window.globalMusterMasterList.find(i => i.text.toLowerCase() === text.toLowerCase());
+        if (existing) existing.type = type;
+        else window.globalMusterMasterList.push({ text, type });
 
         input.value = '';
         saveDataSilent();
         renderMuster();
     }
 
-    function deleteCurrent(id) {
-        saveData();
-        currentList = currentList.filter(i => i.id !== id);
-        saveDataSilent();
-        renderCurrent();
-        if (activeMusterKey === 'all') renderMuster();
-    }
-
     function clearCurrentList() {
-        if(confirm("Opravdu chceš vyčistit celý aktuální seznam?")) {
+        if (confirm("Opravdu chceš vyčistit celý aktuální seznam?")) {
             saveData();
             currentList = [];
             saveDataSilent();
@@ -1598,13 +1222,9 @@
     function loadSubmuster(key) {
         const template = musters[key] || [];
         let addedAny = false;
-        
         template.forEach(templateItem => {
             if (!currentList.some(i => i.text.toLowerCase() === templateItem.text.toLowerCase())) {
-                if (!addedAny) {
-                    saveData();
-                    addedAny = true;
-                }
+                if (!addedAny) { saveData(); addedAny = true; }
                 currentList.push({
                     id: Date.now() + Math.random(),
                     text: templateItem.text,
@@ -1624,27 +1244,24 @@
     function deleteMusterByName(text) {
         if (activeMusterKey === 'all' || activeMusterKey === 'unassigned') return;
         saveData();
-        musters[activeMusterKey] = musters[activeMusterKey].filter(i => i.text !== text);
+        musters[activeMusterKey] = (musters[activeMusterKey] || []).filter(i => i.text !== text);
         saveDataSilent();
         renderMuster();
     }
 
     function addCategory(e) {
         e.preventDefault();
-        let labelInput = document.getElementById('newCatId').value.trim();
-        let iconInput = document.getElementById('newCatIcon').value.trim();
+        const labelInput = document.getElementById('newCatId').value.trim();
+        const iconInput = document.getElementById('newCatIcon').value.trim();
         if (!labelInput || !iconInput) return;
 
         saveData();
-
-        let key = labelInput.toLowerCase().replace(/[^a-z0-9]/g, '_');
-
+        const key = labelInput.toLowerCase().replace(/[^a-z0-9]/g, '_');
         categories[key] = { label: iconInput };
         if (!musters[key]) musters[key] = [];
 
         document.getElementById('newCatId').value = '';
         document.getElementById('newCatIcon').value = '';
-
         saveDataSilent();
         renderMuster();
         renderCurrent();
